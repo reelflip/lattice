@@ -1,0 +1,6 @@
+{
+  "name": "Lattice",
+  "description": "A tactile 9x9 polyomino and chain-reaction puzzle game with line and box clears, combo streaks, catalyst tiles, and daily challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
