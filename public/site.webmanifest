@@ -1,0 +1,17 @@
+{
+  "name": "Lattice — Polyomino & 9×9 Block Puzzle",
+  "short_name": "Lattice",
+  "description": "Craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush puzzles in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10151D",
+  "theme_color": "#10151D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

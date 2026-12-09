@@ -3,12 +3,136 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Lattice — Tactile Block & Chain Puzzle</title>
-    <meta name="description" content="A tactile 9x9 polyomino and chain-reaction puzzle game with line and box clears, combo streaks, catalyst tiles, and daily challenges." />
-    <meta property="og:title" content="Lattice — Tactile Block & Chain Puzzle" />
-    <meta property="og:description" content="A tactile 9x9 polyomino and chain-reaction puzzle game with line and box clears, combo streaks, catalyst tiles, and daily challenges." />
+    <title>Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game</title>
+    <meta
+      name="description"
+      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+    />
+    <meta
+      name="keywords"
+      content="polyomino puzzle game, block puzzle online, tangram shape puzzle, 9x9 sudoku block game, free browser puzzle, shape craft game, roguelike block puzzle"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#10151D" />
+
+    <!-- OpenGraph Social Card -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lattice" />
+    <meta property="og:title" content="Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game" />
+    <meta
+      property="og:description"
+      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+    />
+    <meta property="og:image" content="/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Tactile wooden and ceramic puzzle blocks arranged on dark slate in Lattice"
+    />
+
+    <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game" />
+    <meta
+      name="twitter:description"
+      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+    />
+    <meta name="twitter:image" content="/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg" />
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Dynamic Canonical & OpenGraph URL Resolution -->
+    <script>
+      (function () {
+        try {
+          var canonicalUrl = window.location.origin + window.location.pathname;
+          var canonicalLink = document.createElement('link');
+          canonicalLink.rel = 'canonical';
+          canonicalLink.href = canonicalUrl;
+          document.head.appendChild(canonicalLink);
+
+          var ogUrl = document.createElement('meta');
+          ogUrl.setAttribute('property', 'og:url');
+          ogUrl.content = canonicalUrl;
+          document.head.appendChild(ogUrl);
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Structured Data: WebApplication / VideoGame -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoGame",
+        "name": "Lattice",
+        "alternateName": "Lattice — Polyomino & 9×9 Block Puzzle",
+        "url": "/",
+        "image": "/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg",
+        "description": "A free browser-based polyomino shape-fitting and 9×9 block puzzle game featuring Shape Craft packs, Stage Run roguelike relics, Endless 9×9, and Cascade Rush.",
+        "applicationCategory": "GameApplication",
+        "genre": ["Puzzle", "Logic", "Polyomino"],
+        "gamePlatform": ["Web Browser", "Mobile Web", "Desktop Web"],
+        "operatingSystem": "All",
+        "playMode": "SinglePlayer",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
+    <!-- Structured Data: FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do you play Lattice Shape Craft?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drag polyomino blocks from the piece bank into the target silhouette—such as squares, rectangles, arches, crosses, and crowns—until every cell is filled with zero gaps. Beat the par move count to earn up to 3 Stars and Coins."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the 9×9 puzzle modes in Lattice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Alongside Shape Craft, Lattice includes Stage Run (a roguelike progression mode with stackable Relics and Boss rules), Endless 9×9 (classic block clearing with Overdrive multipliers and save-resume), and Cascade Rush (a 90-second speed mode where every clear adds +5 seconds)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Lattice free to play on mobile, tablet, and desktop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Lattice is 100% free to play directly in any modern mobile, tablet, or laptop browser with no downloads, accounts, or installations required."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Lattice save my stars, coins, and high scores?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. All solved levels, stars, coins, unlocked shape packs, milestones, and active Endless runs are saved automatically in your browser local storage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What controls and keyboard shortcuts does Lattice support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On touchscreens and mice, you can drag and drop pieces or tap a piece and tap the grid to place it. On desktop keyboards, press 1–3 to select tray pieces, R to rotate, Z to undo, and Escape to pause."
+            }
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
