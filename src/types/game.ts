@@ -1,6 +1,60 @@
 export type GameState = 'TITLE_MENU' | 'PLAYING' | 'PAUSED' | 'ROUND_SUMMARY' | 'GAME_OVER';
 
-export type GameMode = 'SHAPECRAFT' | 'ROGUELIKE' | 'ENDLESS' | 'DAILY' | 'RUSH';
+export type GameMode =
+  | 'SHAPECRAFT'
+  | 'ROGUELIKE'
+  | 'ENDLESS'
+  | 'DAILY'
+  | 'RUSH'
+  | 'RICOCHET'
+  | 'MIRROR';
+
+export type MirrorDir = 'N' | 'E' | 'S' | 'W';
+export type MirrorSlash = '/' | '\\';
+
+export interface MirrorLevelRecord {
+  stars: number;
+  bestMoves: number;
+  solved: boolean;
+}
+
+export interface MirrorStats {
+  levelsSolved: number;
+  dailyStreak: number;
+  lastDailyDate?: string;
+  records: Record<string, MirrorLevelRecord>;
+}
+
+export type RicochetSubMode = 'EXPEDITION' | 'DAILY' | 'ENDLESS';
+
+export type RicochetRelicId =
+  | 'brass_magnet'
+  | 'twin_orb'
+  | 'long_sight'
+  | 'fever_spark'
+  | 'heavy_brass'
+  | 'extra_ball'
+  | 'wall_bounce'
+  | 'emerald_core';
+
+export interface RicochetRelicDef {
+  id: RicochetRelicId;
+  name: string;
+  shortRule: string;
+  description: string;
+  accent: 'amber' | 'emerald' | 'cobalt' | 'coral';
+}
+
+export interface RicochetStats {
+  bestShot: number;
+  expeditionBest: number;
+  expeditionWins: number;
+  dailyBest: number;
+  dailyStreak: number;
+  lastDailyDate?: string;
+  endlessBest: number;
+  endlessBestSector: number;
+}
 
 export type TileColor = 'amber' | 'emerald' | 'coral' | 'cobalt' | 'ivory';
 
@@ -152,6 +206,7 @@ export interface MilestoneDef {
   title: string;
   description: string;
   target: number;
+  category?: '9×9 Strategy' | 'Shape Craft' | 'Mirror Vault' | 'Vault Ricochet' | 'Daily Trio';
 }
 
 export interface DailyProgressRecord {
@@ -174,8 +229,11 @@ export interface PlayerStats {
   shapeCoins: number;
   shapeHints: number;
   shapeStreak: number;
+  lastDailyShapeDate?: string;
   unlockedShapePacks: ShapePackId[];
   shapeRecords: Record<string, ShapeLevelRecord>;
+  ricochet: RicochetStats;
+  mirror: MirrorStats;
 }
 
 export interface SavedEndlessRun {

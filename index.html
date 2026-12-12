@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game</title>
+    <title>Lattice — Polyomino, Mirror &amp; 9×9 Puzzle Studio</title>
     <meta
       name="description"
-      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+      content="Play Shape Craft, Mirror Vault laser puzzles, Vault Ricochet, and 9×9 block strategy free in your browser—no downloads."
     />
     <meta
       name="keywords"
-      content="polyomino puzzle game, block puzzle online, tangram shape puzzle, 9x9 sudoku block game, free browser puzzle, shape craft game, roguelike block puzzle"
+      content="polyomino puzzle game, mirror laser puzzle, vault ricochet, brass pinball puzzle, block puzzle online, 9x9 sudoku block game, free browser puzzle, shape craft game, roguelike block puzzle"
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#10151D" />
@@ -18,29 +18,35 @@
     <!-- OpenGraph Social Card -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Lattice" />
-    <meta property="og:title" content="Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game" />
+    <meta property="og:title" content="Lattice — Polyomino, Mirror &amp; 9×9 Puzzle Studio" />
     <meta
       property="og:description"
-      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+      content="Play Shape Craft, Mirror Vault laser puzzles, Vault Ricochet, and 9×9 block strategy free in your browser—no downloads."
     />
     <meta property="og:image" content="/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg" />
     <meta
       property="og:image:alt"
-      content="Tactile wooden and ceramic puzzle blocks arranged on dark slate in Lattice"
+      content="Tactile wooden, brass, and ceramic puzzle pieces arranged on dark cleft slate in Lattice"
     />
 
     <!-- Twitter / X Social Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Lattice — Free Polyomino &amp; 9×9 Block Puzzle Game" />
+    <meta name="twitter:title" content="Lattice — Polyomino, Mirror &amp; 9×9 Puzzle Studio" />
     <meta
       name="twitter:description"
-      content="Play Lattice free online: craft squares, rectangles, and silhouettes with polyomino pieces, or master 9×9 Stage Run, Endless, and Cascade Rush."
+      content="Play Shape Craft, Mirror Vault laser puzzles, Vault Ricochet, and 9×9 block strategy free in your browser—no downloads."
     />
     <meta name="twitter:image" content="/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg" />
 
-    <!-- Icons & Manifest -->
+    <!-- Mobile & iOS Safari PWA Tags -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Lattice" />
+
+    <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Dynamic Canonical & OpenGraph URL Resolution -->
     <script>
@@ -66,12 +72,12 @@
         "@context": "https://schema.org",
         "@type": "VideoGame",
         "name": "Lattice",
-        "alternateName": "Lattice — Polyomino & 9×9 Block Puzzle",
+        "alternateName": "Lattice — Tabletop Puzzle & Brass Physics Studio",
         "url": "/",
         "image": "/src/assets/images/lattice_puzzle_emblem_1796755430140.jpg",
-        "description": "A free browser-based polyomino shape-fitting and 9×9 block puzzle game featuring Shape Craft packs, Stage Run roguelike relics, Endless 9×9, and Cascade Rush.",
+        "description": "A free browser tabletop puzzle studio featuring Shape Craft polyomino fitting, Mirror Vault 45° optical laser routing, Vault Ricochet brass bumper physics, and 9×9 Stage Run, Endless, and Cascade Rush.",
         "applicationCategory": "GameApplication",
-        "genre": ["Puzzle", "Logic", "Polyomino"],
+        "genre": ["Puzzle", "Logic", "Polyomino", "Optical Puzzle", "Physics Arcade"],
         "gamePlatform": ["Web Browser", "Mobile Web", "Desktop Web"],
         "operatingSystem": "All",
         "playMode": "SinglePlayer",
@@ -99,10 +105,26 @@
           },
           {
             "@type": "Question",
+            "name": "How do you play Mirror Vault?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tap anchored brass Dial Mirrors to flip 45° (/ or \\) and click empty sockets to drop Portable Brass Mirrors around Obsidian Pillars so the golden laser beam illuminates every diamond Prism Core at once."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Vault Ricochet work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Aim the upper prism cannon using mouse, touch, or arrow keys and click or press Space to fire orbs into the brass-framed vault. Chain bumper rebounds, shatter all Prism Cores for Prism Fever, catch the bottom bucket for free shots, and draft Relics."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "What are the 9×9 puzzle modes in Lattice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Alongside Shape Craft, Lattice includes Stage Run (a roguelike progression mode with stackable Relics and Boss rules), Endless 9×9 (classic block clearing with Overdrive multipliers and save-resume), and Cascade Rush (a 90-second speed mode where every clear adds +5 seconds)."
+              "text": "Alongside Shape Craft, Mirror Vault, and Vault Ricochet, Lattice includes Stage Run (a roguelike progression mode with stackable Relics and Boss rules), Endless 9×9 (classic block clearing with Overdrive multipliers and save-resume), and Cascade Rush (a 90-second speed mode where every clear adds +5 seconds)."
             }
           },
           {
@@ -118,16 +140,48 @@
             "name": "Does Lattice save my stars, coins, and high scores?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. All solved levels, stars, coins, unlocked shape packs, milestones, and active Endless runs are saved automatically in your browser local storage."
+              "text": "Yes. All solved shapes, Mirror Vault chambers, Vault Ricochet scores, coins, unlocked shape packs, milestones, and active Endless runs are saved automatically in your browser local storage."
             }
+          }
+        ]
+      }
+    </script>
+
+    <!-- Structured Data: Strategy Journal Blog -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Lattice Strategy Journal",
+        "description": "Strategy guides and spatial tactics for Shape Craft polyominoes, Mirror Vault 45° optical laser puzzles, Vault Ricochet physics, and 9×9 block clearing.",
+        "blogPost": [
+          {
+            "@type": "BlogPosting",
+            "headline": "How to Solve Polyomino & Tangram Silhouettes Faster: 5 Spatial Rules",
+            "description": "Learn why starting with corners and odd-shaped notches prevents single-gap dead ends—and how to hit Par Moves for 3 Stars in Shape Craft.",
+            "datePublished": "2026-12-12",
+            "author": { "@type": "Organization", "name": "Lattice Studio" }
           },
           {
-            "@type": "Question",
-            "name": "What controls and keyboard shortcuts does Lattice support?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "On touchscreens and mice, you can drag and drop pieces or tap a piece and tap the grid to place it. On desktop keyboards, press 1–3 to select tray pieces, R to rotate, Z to undo, and Escape to pause."
-            }
+            "@type": "BlogPosting",
+            "headline": "45° Optical Mirror Logic: How to Solve Mirror Vault Chambers in Par Moves",
+            "description": "Trace laser beams backward from Prism Cores, use Obsidian Pillars as natural backstops, and unlock double-sided mirror loops.",
+            "datePublished": "2026-12-12",
+            "author": { "@type": "Organization", "name": "Lattice Studio" }
+          },
+          {
+            "@type": "BlogPosting",
+            "headline": "9×9 Block Strategy: Chaining Row, Column & 3×3 Box Triple Clears",
+            "description": "Use Sudoku-style 3×3 zones to trigger simultaneous multi-clears, preserve open 3×3 landing pads, and maximize Relic multipliers.",
+            "datePublished": "2026-12-12",
+            "author": { "@type": "Organization", "name": "Lattice Studio" }
+          },
+          {
+            "@type": "BlogPosting",
+            "headline": "Vault Ricochet Guide: Bank Shots, Bucket Catches & Relic Synergies",
+            "description": "Consistent high-score lines in Vault Ricochet: clearing upper canopies first, timing the catcher bucket, and building lethal 5-Relic combos.",
+            "datePublished": "2026-12-12",
+            "author": { "@type": "Organization", "name": "Lattice Studio" }
           }
         ]
       }

@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  Check,
   Coins,
   Grid,
   Home,
   Lightbulb,
   RotateCcw,
   RotateCw,
+  Share2,
   Star,
   Volume2,
   VolumeX,
@@ -18,7 +20,9 @@ import {
   ShapePackId,
   TileColor,
 } from '../types/game';
+import { getTodayKey } from '../utils/boardEngine';
 import { rotateMatrix } from '../utils/pieces';
+import { copyShareText, formatShapeShareText } from '../utils/shareResults';
 import { sound } from '../utils/sound';
 import { TileVisual } from './TileVisual';
 
@@ -86,6 +90,7 @@ export const ShapeCraftView: React.FC<ShapeCraftViewProps> = ({
   const [hintsUsed, setHintsUsed] = useState(0);
   const [wonInfo, setWonInfo] = useState<{ stars: number; coinsEarned: number } | null>(null);
   const [dragState, setDragState] = useState<DragState | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
 
   const gridRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -935,6 +940,30 @@ export const ShapeCraftView: React.FC<ShapeCraftViewProps> = ({
             </div>
 
             <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={async () => {
+                  const txt = formatShapeShareText({
+                    title: level.title,
+                    shapeTag: level.shapeTag,
+                    isDaily: isDailyChallenge,
+                    dateKey: getTodayKey(),
+                    stars: wonInfo.stars,
+                    moves,
+                    parMoves: level.parMoves,
+                    pieceCount: level.pieces.length,
+                  });
+                  if (await copyShareText(txt)) {
+                    setCopiedShare(true);
+                    window.setTimeout(() => setCopiedShare(false), 2000);
+                  }
+                }}
+                className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#2D3950] bg-[#192130] hover:bg-[#222C3F] text-amber-300 font-medium text-xs sm:text-sm flex items-center justify-center gap-2 whitespace-nowrap"
+              >
+                {copiedShare ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+                <span>{copiedShare ? 'Result Copied!' : 'Share Result Card'}</span>
+              </button>
+
               {hasNextLevel && !isDailyChallenge ? (
                 <button
                   type="button"

@@ -1,8 +1,9 @@
-import React from 'react';
-import { Award, CheckCircle2, Coins, Play, RotateCcw, ShieldAlert, Trophy, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, Check, CheckCircle2, Coins, Play, RotateCcw, Share2, ShieldAlert, Trophy, X } from 'lucide-react';
 import { GameMode, PlayerStats } from '../types/game';
 import { MILESTONES } from '../utils/storage';
 import { getPlayerRank } from '../utils/boardEngine';
+import { copyShareText, formatBoardShareText } from '../utils/shareResults';
 
 interface RulesModalProps {
   open: boolean;
@@ -95,7 +96,17 @@ export const MilestonesModal: React.FC<MilestonesModalProps> = ({ open, stats, o
         <div className="flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5">
             <Award className="w-5 h-5 text-amber-400" />
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[#F4F2ED]">Mastery Milestones</h2>
+            <div>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#F4F2ED]">
+                Studio Milestones
+              </h2>
+              <p className="text-xs text-slate-400">
+                <span className="font-mono-num text-amber-300 font-semibold">
+                  {stats.unlockedMilestones.length}/{MILESTONES.length}
+                </span>{' '}
+                Unlocked across all modes
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -116,10 +127,15 @@ export const MilestonesModal: React.FC<MilestonesModalProps> = ({ open, stats, o
                 className={`p-3.5 rounded-lg border flex items-center justify-between gap-3 ${
                   unlocked
                     ? 'bg-[#1A2434] border-emerald-500/40'
-                    : 'bg-[#121823] border-[#222C3E] opacity-70'
+                    : 'bg-[#121823] border-[#222C3E] opacity-75'
                 }`}
               >
-                <div>
+                <div className="space-y-0.5">
+                  {m.category && (
+                    <div className="text-[10px] font-semibold text-amber-300/85 tracking-wide">
+                      {m.category}
+                    </div>
+                  )}
                   <div className="font-semibold text-sm text-[#F4F2ED]">{m.title}</div>
                   <div className="text-xs text-slate-400">{m.description}</div>
                 </div>
@@ -258,6 +274,8 @@ export const EndGameModal: React.FC<EndGameModalProps> = ({
   onContinueOvertime,
   onMainMenu,
 }) => {
+  const [copiedShare, setCopiedShare] = useState(false);
+
   if (!open) return null;
 
   const rank = getPlayerRank(score);
@@ -345,6 +363,27 @@ export const EndGameModal: React.FC<EndGameModalProps> = ({
               Keep Playing for High Score
             </button>
           )}
+          <button
+            type="button"
+            onClick={async () => {
+              const txt = formatBoardShareText({
+                modeTitle,
+                score,
+                linesCleared,
+                boxesCleared,
+                maxStreak,
+                victory: isVictorySummary,
+              });
+              if (await copyShareText(txt)) {
+                setCopiedShare(true);
+                window.setTimeout(() => setCopiedShare(false), 2000);
+              }
+            }}
+            className="w-full min-h-[44px] px-4 py-2 rounded-lg border border-[#2D3950] bg-[#192130] hover:bg-[#222C3F] text-amber-300 font-medium text-sm flex items-center justify-center gap-2 whitespace-nowrap"
+          >
+            {copiedShare ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+            <span>{copiedShare ? 'Result Copied!' : 'Share Score Card'}</span>
+          </button>
           <button
             type="button"
             onClick={onPlayAgain}

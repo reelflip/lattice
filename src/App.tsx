@@ -9,6 +9,7 @@ import {
   PlayerStats,
   RelicDef,
   RelicId,
+  RicochetSubMode,
   SavedEndlessRun,
   ShapeLevelDef,
   ShapePackId,
@@ -46,6 +47,11 @@ import {
   SHAPE_LEVELS,
 } from './utils/shapePuzzles';
 import {
+  generateDailyMirrorLevel,
+  MIRROR_VAULT_LEVELS,
+  MirrorVaultLevel,
+} from './utils/mirrorVaultLevels';
+import {
   loadPlayerStats,
   loadSavedEndlessRun,
   saveEndlessRun,
@@ -61,6 +67,8 @@ import { RelicBar } from './components/RelicBar';
 import { RelicShopModal } from './components/RelicShopModal';
 import { ShapeCraftView } from './components/ShapeCraftView';
 import { ShapePackModal } from './components/ShapePackModal';
+import { VaultRicochetView } from './components/VaultRicochetView';
+import { MirrorVaultView } from './components/MirrorVaultView';
 import {
   EndGameModal,
   MilestonesModal,
@@ -96,6 +104,15 @@ export default function App() {
   const [isDailyShape, setIsDailyShape] = useState(false);
   const [shapePackModalOpen, setShapePackModalOpen] = useState(false);
   const [selectedPackTab, setSelectedPackTab] = useState<ShapePackId>('squares_rects');
+  const [ricochetSubMode, setRicochetSubMode] = useState<RicochetSubMode>('EXPEDITION');
+
+  // Mirror Vault state
+  const [activeMirrorLevel, setActiveMirrorLevel] = useState<MirrorVaultLevel>(() => {
+    const initialStats = loadPlayerStats();
+    const firstUnsolved = MIRROR_VAULT_LEVELS.find((l) => !initialStats.mirror.records[l.id]?.solved);
+    return firstUnsolved ?? MIRROR_VAULT_LEVELS[0];
+  });
+  const [isDailyMirror, setIsDailyMirror] = useState(false);
 
   const [board, setBoard] = useState<BoardGrid>(() => createEmptyBoard());
   const [tray, setTray] = useState<TraySlot[]>([]);
@@ -223,6 +240,23 @@ export default function App() {
         return;
       }
 
+      if (mode === 'RICOCHET') {
+        setGameState('PLAYING');
+        sound.playTool();
+        return;
+      }
+
+      if (mode === 'MIRROR') {
+        const nextUnsolved =
+          MIRROR_VAULT_LEVELS.find((l) => !stats.mirror.records[l.id]?.solved) ??
+          MIRROR_VAULT_LEVELS[0];
+        setActiveMirrorLevel(nextUnsolved);
+        setIsDailyMirror(false);
+        setGameState('PLAYING');
+        sound.playTool();
+        return;
+      }
+
       const seed =
         mode === 'DAILY'
           ? hashDateString(getTodayKey())
@@ -284,7 +318,7 @@ export default function App() {
       }
       sound.playTool();
     },
-    [clearScheduledFX, nextRand, stats.shapeRecords]
+    [clearScheduledFX, nextRand, stats.mirror.records, stats.shapeRecords]
   );
 
   const handleStartShapeLevel = useCallback((lvl: ShapeLevelDef) => {
@@ -308,6 +342,180 @@ export default function App() {
     setGameState('PLAYING');
     sound.playTool();
   }, []);
+
+  const handleStartRicochet = useCallback((sub: RicochetSubMode) => {
+    setRicochetSubMode(sub);
+    setActiveMode('RICOCHET');
+    setSelectedMode('RICOCHET');
+    setGameState('PLAYING');
+    sound.playTool();
+  }, []);
+
+  const handleStartDailyMirror = useCallback(() => {
+    const dailyLvl = generateDailyMirrorLevel(getTodayKey());
+    setActiveMode('MIRROR');
+    setSelectedMode('MIRROR');
+    setActiveMirrorLevel(dailyLvl);
+    setIsDailyMirror(true);
+    setGameState('PLAYING');
+    sound.playTool();
+  }, []);
+
+  const handleSelectMirrorLevel = useCallback((lvl: MirrorVaultLevel) => {
+    setActiveMode('MIRROR');
+    setSelectedMode('MIRROR');
+    setActiveMirrorLevel(lvl);
+    setIsDailyMirror(false);
+    setGameState('PLAYING');
+    sound.playTool();
+  }, []);
+
+  const handleMirrorLevelComplete = useCallback(
+    (
+      levelId: string,
+      stars: number,
+      movesUsed: number,
+      coinsEarned: number,
+      _hintsUsed: number,
+      isDaily: boolean
+    ) => {
+      const todayKey = getTodayKey();
+      setStats((prev) => {
+        const existing = prev.mirror.records[levelId];
+        const nextStars = Math.max(existing?.stars ?? 0, stars);
+        const nextBestMoves =
+          existing && existing.bestMoves > 0
+            ? Math.min(existing.bestMoves, movesUsed)
+            : movesUsed;
+        const nextRecords = {
+          ...prev.mirror.records,
+          [levelId]: {
+            stars: nextStars,
+            bestMoves: nextBestMoves,
+            solved: true,
+          },
+        };
+        const solvedCount = MIRROR_VAULT_LEVELS.filter((l) => Boolean(nextRecords[l.id]?.solved)).length;
+        const totalMirrorStars = Object.values(nextRecords).reduce((s, r) => s + r.stars, 0);
+        let nextDailyStreak = prev.mirror.dailyStreak;
+        let nextLastDaily = prev.mirror.lastDailyDate;
+        if (isDaily && prev.mirror.lastDailyDate !== todayKey) {
+          nextDailyStreak = prev.mirror.dailyStreak + 1;
+          nextLastDaily = todayKey;
+        }
+        const nextState: PlayerStats = {
+          ...prev,
+          shapeCoins: prev.shapeCoins + coinsEarned,
+          totalGamesPlayed: prev.totalGamesPlayed + 1,
+          bestScores: {
+            ...prev.bestScores,
+            MIRROR: Math.max(prev.bestScores.MIRROR ?? 0, totalMirrorStars),
+          },
+          mirror: {
+            levelsSolved: solvedCount,
+            dailyStreak: nextDailyStreak,
+            lastDailyDate: nextLastDaily,
+            records: nextRecords,
+          },
+        };
+        return applyStudioMilestones(nextState, todayKey);
+      });
+    },
+    []
+  );
+
+  const applyStudioMilestones = (next: PlayerStats, todayKey: string): PlayerStats => {
+    const unlocked = new Set(next.unlockedMilestones);
+    const shapeSolved = SHAPE_LEVELS.filter((l) => Boolean(next.shapeRecords[l.id]?.solved)).length;
+    const totalShapeStars = Object.values(next.shapeRecords).reduce((s, r) => s + r.stars, 0);
+
+    if (shapeSolved >= 10) unlocked.add('shape_10');
+    if (totalShapeStars >= 45) unlocked.add('shape_stars_45');
+    if (next.mirror.levelsSolved >= 5) unlocked.add('mirror_5');
+    if (next.mirror.levelsSolved >= 15) unlocked.add('mirror_all');
+    if (next.ricochet.expeditionWins >= 1) unlocked.add('ricochet_win');
+
+    const dailyShapeDone = next.lastDailyShapeDate === todayKey;
+    const dailyMirrorDone = next.mirror.lastDailyDate === todayKey;
+    const dailyRicochetDone = next.ricochet.lastDailyDate === todayKey;
+    if (dailyShapeDone || dailyMirrorDone || dailyRicochetDone) {
+      unlocked.add('daily_win');
+    }
+    if (dailyShapeDone && dailyMirrorDone && dailyRicochetDone) {
+      unlocked.add('daily_trio');
+    }
+
+    if (unlocked.size === next.unlockedMilestones.length) return next;
+    return {
+      ...next,
+      unlockedMilestones: Array.from(unlocked),
+    };
+  };
+
+  const activeMirrorIndex = useMemo(
+    () => MIRROR_VAULT_LEVELS.findIndex((l) => l.id === activeMirrorLevel.id),
+    [activeMirrorLevel.id]
+  );
+
+  const handleNextMirrorLevel = useCallback(() => {
+    if (activeMirrorIndex < 0 || activeMirrorIndex >= MIRROR_VAULT_LEVELS.length - 1) return;
+    setActiveMirrorLevel(MIRROR_VAULT_LEVELS[activeMirrorIndex + 1]);
+    setIsDailyMirror(false);
+    sound.playTool();
+  }, [activeMirrorIndex]);
+
+  const handleRecordRicochetProgress = useCallback(
+    (payload: {
+      subMode: RicochetSubMode;
+      runScore: number;
+      shotScore: number;
+      sectorReached: number;
+      expeditionWon: boolean;
+      dailyCompleted: boolean;
+    }) => {
+      const todayKey = getTodayKey();
+      setStats((prev) => {
+        const prevRic = prev.ricochet;
+        let nextDailyStreak = prevRic.dailyStreak;
+        let nextLastDaily = prevRic.lastDailyDate;
+        if (payload.dailyCompleted && prevRic.lastDailyDate !== todayKey) {
+          nextDailyStreak = prevRic.dailyStreak + 1;
+          nextLastDaily = todayKey;
+        }
+        const nextState: PlayerStats = {
+          ...prev,
+          bestScores: {
+            ...prev.bestScores,
+            RICOCHET: Math.max(prev.bestScores.RICOCHET ?? 0, payload.runScore),
+          },
+          ricochet: {
+            bestShot: Math.max(prevRic.bestShot, payload.shotScore),
+            expeditionBest:
+              payload.subMode === 'EXPEDITION'
+                ? Math.max(prevRic.expeditionBest, payload.runScore)
+                : prevRic.expeditionBest,
+            expeditionWins: prevRic.expeditionWins + (payload.expeditionWon ? 1 : 0),
+            dailyBest:
+              payload.subMode === 'DAILY'
+                ? Math.max(prevRic.dailyBest, payload.runScore)
+                : prevRic.dailyBest,
+            dailyStreak: nextDailyStreak,
+            lastDailyDate: nextLastDaily,
+            endlessBest:
+              payload.subMode === 'ENDLESS'
+                ? Math.max(prevRic.endlessBest, payload.runScore)
+                : prevRic.endlessBest,
+            endlessBestSector:
+              payload.subMode === 'ENDLESS'
+                ? Math.max(prevRic.endlessBestSector, payload.sectorReached)
+                : prevRic.endlessBestSector,
+          },
+        };
+        return applyStudioMilestones(nextState, todayKey);
+      });
+    },
+    []
+  );
 
   const handleUnlockShapePack = useCallback((packId: ShapePackId, cost: number) => {
     setStats((prev) => {
@@ -344,6 +552,7 @@ export default function App() {
 
   const handleShapeLevelComplete = useCallback(
     (stars: number, movesUsed: number, coinsEarned: number, hintsUsed: number) => {
+      const todayKey = getTodayKey();
       setStats((prev) => {
         const existing = prev.shapeRecords[activeShapeLevel.id];
         const nextStars = Math.max(existing?.stars ?? 0, stars);
@@ -351,10 +560,11 @@ export default function App() {
           existing && existing.bestMoves > 0
             ? Math.min(existing.bestMoves, movesUsed)
             : movesUsed;
-        return {
+        const nextState: PlayerStats = {
           ...prev,
           shapeCoins: prev.shapeCoins + coinsEarned,
           shapeStreak: hintsUsed === 0 ? prev.shapeStreak + 1 : 0,
+          lastDailyShapeDate: isDailyShape ? todayKey : prev.lastDailyShapeDate,
           totalGamesPlayed: prev.totalGamesPlayed + 1,
           shapeRecords: {
             ...prev.shapeRecords,
@@ -365,9 +575,10 @@ export default function App() {
             },
           },
         };
+        return applyStudioMilestones(nextState, todayKey);
       });
     },
-    [activeShapeLevel.id]
+    [activeShapeLevel.id, isDailyShape]
   );
 
   const activeShapeIndex = useMemo(
@@ -1269,10 +1480,14 @@ export default function App() {
           stats={stats}
           savedRun={savedRun}
           selectedMode={selectedMode}
+          ricochetSubMode={ricochetSubMode}
           onSelectMode={setSelectedMode}
+          onSelectRicochetSubMode={setRicochetSubMode}
           onStartGame={startNewGame}
+          onStartRicochet={handleStartRicochet}
           onOpenShapePacks={() => setShapePackModalOpen(true)}
           onStartDailyShape={handleStartDailyShape}
+          onStartDailyMirror={handleStartDailyMirror}
           onResumeRun={handleResumeSavedRun}
           onOpenMilestones={() => setMilestonesOpen(true)}
           onToggleMute={handleToggleMute}
@@ -1293,6 +1508,40 @@ export default function App() {
           onClose={() => setShapePackModalOpen(false)}
         />
       </>
+    );
+  }
+
+  if (activeMode === 'RICOCHET') {
+    return (
+      <VaultRicochetView
+        initialSubMode={ricochetSubMode}
+        stats={stats}
+        onToggleMute={handleToggleMute}
+        onReturnMenu={() => setGameState('TITLE_MENU')}
+        onRecordProgress={handleRecordRicochetProgress}
+      />
+    );
+  }
+
+  if (activeMode === 'MIRROR') {
+    return (
+      <MirrorVaultView
+        level={activeMirrorLevel}
+        isDailyChallenge={isDailyMirror}
+        stats={stats}
+        hasNextLevel={
+          !isDailyMirror &&
+          activeMirrorIndex >= 0 &&
+          activeMirrorIndex < MIRROR_VAULT_LEVELS.length - 1
+        }
+        onToggleMute={handleToggleMute}
+        onReturnMenu={() => setGameState('TITLE_MENU')}
+        onUseHint={handleUseShapeHint}
+        onLevelComplete={handleMirrorLevelComplete}
+        onNextLevel={handleNextMirrorLevel}
+        onSelectLevel={handleSelectMirrorLevel}
+        onStartDaily={handleStartDailyMirror}
+      />
     );
   }
 
